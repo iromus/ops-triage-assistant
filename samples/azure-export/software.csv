@@ -1,0 +1,13 @@
+Computer,SoftwareName,CurrentVersion,Publisher,SoftwareType
+web-01,Microsoft .NET Runtime - 8.0.11 (x64),8.0.11,Microsoft Corporation,Application
+web-01,Microsoft ASP.NET Core 8.0.11 - Shared Framework (x64),8.0.11,Microsoft Corporation,Application
+web-01,SalesWebApp,3.4.2,Sample Systems,Application
+web-01,Zabbix Agent 2 (64-bit),7.0.5,Zabbix SIA,Application
+web-02,Microsoft .NET Runtime - 8.0.11 (x64),8.0.11,Microsoft Corporation,Application
+web-02,Microsoft ASP.NET Core 8.0.11 - Shared Framework (x64),8.0.11,Microsoft Corporation,Application
+web-02,SalesWebApp,3.4.2,Sample Systems,Application
+web-02,Zabbix Agent 2 (64-bit),7.0.5,Zabbix SIA,Application
+db-01,postgresql-15,15.6-0ubuntu0.22.04.1,Ubuntu Developers,Package
+db-01,openssl,3.0.2-0ubuntu1.15,Ubuntu Developers,Package
+db-01,openssh-server,1:8.9p1-3ubuntu0.10,Ubuntu Developers,Package
+db-01,zabbix-agent2,1:7.0.5-1+ubuntu22.04,Zabbix SIA,Package

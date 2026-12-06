@@ -1,0 +1,72 @@
+# 構成台帳(架空)
+# 架空の会社「サンプル商事」の社内システム。実在の組織・環境とは関係ない。
+# 機械で取れる構成情報だけを書く。重要度・業務時間・報告先などの運用情報は operations.yaml に書く。
+
+company: サンプル商事(架空)
+environment: Azure(東日本リージョン)+一部オンプレミス
+
+systems:
+  - { id: sales-web, name: 受注管理システム, servers: [web-01, web-02, db-01] }
+  - { id: report, name: 売上レポート基盤, servers: [batch-01] }
+  - { id: file, name: 社内ファイルサーバー, servers: [file-01] }
+
+servers:
+  - name: web-01
+    location: Azure VM
+    vm_size: Standard_D2s_v5
+    os: Windows Server 2022
+    software:
+      - { name: IIS, version: "10.0" }
+      - { name: .NET, version: "8.0.11" }
+      - { name: 受注管理アプリ, version: "3.4.2", service: SalesWebApp }
+    monitoring: Zabbix Agent 2 (7.0)
+    behind: Azure Load Balancer(web-02 と冗長構成)
+
+  - name: web-02
+    location: Azure VM
+    vm_size: Standard_D2s_v5
+    os: Windows Server 2022
+    software:
+      - { name: IIS, version: "10.0" }
+      - { name: .NET, version: "8.0.11" }
+      - { name: 受注管理アプリ, version: "3.4.2", service: SalesWebApp }
+    monitoring: Zabbix Agent 2 (7.0)
+    behind: Azure Load Balancer(web-01 と冗長構成)
+
+  - name: db-01
+    location: Azure VM
+    vm_size: Standard_E4s_v5
+    os: Ubuntu 22.04 LTS
+    software:
+      - { name: PostgreSQL, version: "15.6", service: postgresql }
+    disks:
+      - { mount: /, size_gb: 64 }
+      - { mount: /var/lib/postgresql, size_gb: 256 }
+    monitoring: Zabbix Agent 2 (7.0)
+
+  - name: batch-01
+    location: Azure VM
+    vm_size: Standard_D4s_v5
+    os: Ubuntu 22.04 LTS
+    software:
+      - { name: Python, version: "3.10" }
+      - { name: 集計バッチ, version: "1.8.0" }
+    disks:
+      - { mount: /, size_gb: 64 }
+      - { mount: /data, size_gb: 512 }
+    monitoring: Zabbix Agent 2 (7.0)
+
+  - name: file-01
+    location: オンプレミス(本社サーバールーム)
+    hardware: 物理サーバー(架空メーカー「サンプルテック」 ST-200 型、BMC ファームウェア 2.31)
+    os: Windows Server 2019
+    software:
+      - { name: ファイル共有(SMB), version: OS 標準 }
+    disks:
+      - { mount: "D:", size_gb: 2000 }
+    monitoring: Zabbix Agent 2 (7.0)
+
+azure:
+  subscription: sample-prod(架空)
+  services_in_use: [Virtual Machines, Load Balancer, Managed Disks, Azure Backup]
+

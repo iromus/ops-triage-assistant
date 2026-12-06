@@ -1,0 +1,59 @@
+[
+  {
+    "name": "web-01",
+    "resourceGroup": "rg-sales-prod",
+    "location": "japaneast",
+    "vmSize": "Standard_D2s_v5",
+    "osType": "Windows",
+    "imageReference": { "publisher": "MicrosoftWindowsServer", "offer": "WindowsServer", "sku": "2022-datacenter-azure-edition", "version": "latest" },
+    "zones": ["1"],
+    "availabilitySet": null,
+    "osDiskSizeGB": 128,
+    "dataDisks": [],
+    "tags": { "system": "sales-web", "importance": "high", "owner": "営業システム担当" }
+  },
+  {
+    "name": "web-02",
+    "resourceGroup": "rg-sales-prod",
+    "location": "japaneast",
+    "vmSize": "Standard_D2s_v5",
+    "osType": "Windows",
+    "imageReference": { "publisher": "MicrosoftWindowsServer", "offer": "WindowsServer", "sku": "2022-datacenter-azure-edition", "version": "latest" },
+    "zones": ["1"],
+    "availabilitySet": null,
+    "osDiskSizeGB": 128,
+    "dataDisks": [],
+    "tags": { "system": "sales-web", "importance": "high", "owner": "営業システム担当" }
+  },
+  {
+    "name": "db-01",
+    "resourceGroup": "rg-sales-prod",
+    "location": "japaneast",
+    "vmSize": "Standard_E4s_v5",
+    "osType": "Linux",
+    "imageReference": { "publisher": "Canonical", "offer": "0001-com-ubuntu-server-jammy", "sku": "22_04-lts-gen2", "version": "latest" },
+    "zones": ["2"],
+    "availabilitySet": null,
+    "osDiskSizeGB": 64,
+    "dataDisks": [
+      { "lun": 0, "name": "db-01-data", "diskSizeGB": 256 },
+      { "lun": 1, "name": "db-01-backup", "diskSizeGB": 128 }
+    ],
+    "tags": { "system": "sales-web", "owner": "営業システム担当" }
+  },
+  {
+    "name": "batch-01",
+    "resourceGroup": "rg-report-prod",
+    "location": "japaneast",
+    "vmSize": "Standard_D4s_v5",
+    "osType": "Linux",
+    "imageReference": { "publisher": "Canonical", "offer": "0001-com-ubuntu-server-jammy", "sku": "22_04-lts-gen2", "version": "latest" },
+    "zones": [],
+    "availabilitySet": null,
+    "osDiskSizeGB": 64,
+    "dataDisks": [
+      { "lun": 0, "name": "batch-01-data", "diskSizeGB": 512 }
+    ],
+    "tags": { "system": "report" }
+  }
+]

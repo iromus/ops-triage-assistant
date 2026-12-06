@@ -1,0 +1,26 @@
+# 運用カードの下書き(/build-inventory で生成)
+# タグにあった値だけを転記。空欄("")は人が埋める。
+# 出どころ: tag = VM のタグ / 人が入力
+# 「# 推定:」は同じシステムの別の VM のタグから引き継いだ値など、確定していないもの。
+
+generated: 2026-12-06 from samples/azure-export/vms.json (tags)
+
+systems:
+  - id: sales-web
+    importance: high
+    # source: tag(web-01, web-02 の importance)
+    # 推定:db-01 には importance タグがない。システム単位の値として web-01/02 のタグを引き継いだ
+    owner: 営業システム担当
+    # source: tag(web-01, web-02, db-01 の owner)
+    business_hours: ""      # タグなし
+    report_to: ""           # 報告先。タグなし
+    escalation: ""          # エスカレーション先・条件。タグなし
+    approver: ""            # 再起動・停止などの承認者。タグなし
+
+  - id: report
+    importance: ""          # タグなし(batch-01 に importance がない)
+    owner: ""               # タグなし(batch-01 に owner がない)
+    business_hours: ""      # タグなし
+    report_to: ""
+    escalation: ""
+    approver: ""

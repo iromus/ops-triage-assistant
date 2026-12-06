@@ -1,0 +1,121 @@
+# 構成台帳(/build-inventory で生成)
+# 出どころ: azure-export = vms.json / software.csv = ソフト一覧 / tag = VM のタグ / 人が入力
+# 「# 推定:」が付いた値はエクスポートに直接はない。人が確認するまで確定扱いしないこと。
+# 運用情報(重要度・担当・業務時間・報告先など)はここに書かない → operations.draft.yaml
+
+generated: 2026-12-06 from samples/azure-export/ (vms.json, software.csv)
+
+systems:
+  - id: sales-web
+    servers: [web-01, web-02, db-01]
+    source: tag (system)
+  - id: report
+    servers: [batch-01]
+    source: tag (system)
+
+servers:
+  - name: web-01
+    system: sales-web
+    location: Azure VM (japaneast, ゾーン 1)
+    resource_group: rg-sales-prod
+    vm_size: Standard_D2s_v5
+    os: Windows Server 2022 Datacenter Azure Edition
+    availability_set: なし
+    disks:
+      - { type: os, size_gb: 128 }
+    software:
+      - { name: Microsoft .NET Runtime (x64), version: 8.0.11 }
+      - { name: Microsoft ASP.NET Core Shared Framework (x64), version: 8.0.11 }
+      - { name: SalesWebApp, version: 3.4.2 }
+      - { name: Zabbix Agent 2 (64-bit), version: 7.0.5 }
+    source: { vm: azure-export, software: software.csv }
+
+  - name: web-02
+    system: sales-web
+    location: Azure VM (japaneast, ゾーン 1)
+    resource_group: rg-sales-prod
+    vm_size: Standard_D2s_v5
+    os: Windows Server 2022 Datacenter Azure Edition
+    availability_set: なし
+    disks:
+      - { type: os, size_gb: 128 }
+    software:
+      - { name: Microsoft .NET Runtime (x64), version: 8.0.11 }
+      - { name: Microsoft ASP.NET Core Shared Framework (x64), version: 8.0.11 }
+      - { name: SalesWebApp, version: 3.4.2 }
+      - { name: Zabbix Agent 2 (64-bit), version: 7.0.5 }
+    source: { vm: azure-export, software: software.csv }
+
+  - name: db-01
+    system: sales-web
+    location: Azure VM (japaneast, ゾーン 2)
+    resource_group: rg-sales-prod
+    vm_size: Standard_E4s_v5
+    os: Ubuntu 22.04 LTS (Gen2)
+    availability_set: なし
+    disks:
+      - { type: os, size_gb: 64 }
+      - { type: data, lun: 0, name: db-01-data, size_gb: 256, mount: 不明 }
+      - { type: data, lun: 1, name: db-01-backup, size_gb: 128, mount: 不明 }
+    software:
+      - { name: postgresql-15, version: 15.6-0ubuntu0.22.04.1 }
+      - { name: openssl, version: 3.0.2-0ubuntu1.15 }
+      - { name: openssh-server, version: "1:8.9p1-3ubuntu0.10" }
+      - { name: zabbix-agent2, version: "1:7.0.5-1+ubuntu22.04" }
+    source: { vm: azure-export, software: software.csv }
+
+  - name: batch-01
+    system: report
+    location: Azure VM (japaneast, ゾーン指定なし)
+    resource_group: rg-report-prod
+    vm_size: Standard_D4s_v5
+    os: Ubuntu 22.04 LTS (Gen2)
+    availability_set: なし
+    disks:
+      - { type: os, size_gb: 64 }
+      - { type: data, lun: 0, name: batch-01-data, size_gb: 512, mount: 不明 }
+    software: 不明   # software.csv に行がない。脆弱性の判定ができない
+    source: { vm: azure-export, software: なし }
+
+risks:
+  - id: web-same-zone
+    servers: [web-01, web-02]
+    note: >-
+      sales-web の Web サーバー2台が同じゾーン 1 にあり、可用性セットもない。
+      ゾーン 1 の障害や同じ基盤の計画メンテナンスで2台が同時に止まりうる。
+    source: azure-export (zones, availabilitySet)
+  - id: db-single
+    servers: [db-01]
+    note: >-
+      sales-web の DB は VM としては db-01 の1台だけ(可用性セットなし)。
+      db-01 が止まると Web が2台あってもシステム全体が止まりうる。
+      ※ Azure の PaaS の DB やレプリカが別にあるかはエクスポートからは分からない。
+    source: azure-export
+  - id: db-backup-same-vm
+    servers: [db-01]
+    note: >-
+      バックアップ用と思われるディスク db-01-backup が db-01 自身に付いている。
+      VM やゾーンの障害・誤操作で、データと一緒にバックアップも失いうる。
+      # 推定:ディスク名「backup」からの推測。実際の用途と、別の場所への退避の有無は未確認
+    source: azure-export (dataDisks)
+  - id: batch-single
+    servers: [batch-01]
+    note: >-
+      report の batch-01 は1台だけで、ゾーン指定も可用性セットもない。
+      止まるとバッチが動かない。加えてソフト情報がないため、脆弱性情報が来ても影響を判定できない。
+    source: azure-export
+
+unknowns:
+  - item: batch-01 のソフト一覧
+    why: software.csv に行がない(Change Tracking の対象外の可能性)。脆弱性の判定ができない
+    how: scripts/collect-software.sh を Run Command で実行して software.csv に足す
+  - item: データディスクのマウント先
+    servers: [db-01 (db-01-data, db-01-backup), batch-01 (batch-01-data)]
+    why: Azure のエクスポートからはマウント先が分からない。ディスク容量アラートの切り分けに要る
+  - item: db-01-backup の用途とバックアップの退避先
+    why: 上の risks/db-backup-same-vm の確認
+  - item: 運用カードの空欄(重要度・業務時間・報告先・エスカレーション・承認者)
+    why: タグにない、または一部の VM にしかない。詳細は operations.draft.yaml
+    how: 既存の運用設計書や手順書があれば docs/ に置いてもらう
+  - item: Azure の外にあるサーバー(オンプレミスなど)
+    why: Azure のエクスポートには出てこない。sales-web / report が外部のサーバーとつながっているかも不明

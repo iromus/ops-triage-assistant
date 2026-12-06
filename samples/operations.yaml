@@ -1,0 +1,32 @@
+# 運用カード(架空)
+# システムごとに、人が書く運用の情報。構成台帳(inventory.yaml)では取れないものだけを書く。
+# 1システム5分で書ける量に抑える。書いていない項目は、/triage が「未登録」と返す。
+
+systems:
+  - id: sales-web
+    name: 受注管理システム
+    importance: 高          # 止まると受注が止まる
+    business_hours: 平日 8:00-20:00
+    report_to: 営業システム担当
+    escalation: 夜間・休日は情報システム部の当番へ電話
+    approver: 営業システム担当の課長(業務時間外は当番が代行)
+    routine:                # いつもの動き(誤報の判断に使う)
+      - 毎日 1:00 に db-01 で pg_dump によるバックアップ(/backup へ出力、7世代保持)
+    docs: [docs/sales-web-operations.md]
+
+  - id: report
+    name: 売上レポート基盤
+    importance: 中          # 朝のレポートが遅れる程度
+    business_hours: 毎朝 6:00 までに集計完了
+    report_to: 情報システム部
+    # escalation と approver はまだ書かれていない
+    routine:
+      - 毎日 3:00 に batch-01 で集計バッチ(cron)
+
+  - id: file
+    name: 社内ファイルサーバー
+    importance: 中
+    business_hours: 平日 8:00-20:00
+    report_to: 情報システム部
+    escalation: 夜間・休日は情報システム部の当番へ電話
+    approver: 情報システム部の課長
