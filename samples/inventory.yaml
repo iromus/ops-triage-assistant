@@ -9,6 +9,7 @@ systems:
   - { id: sales-web, name: 受注管理システム, servers: [web-01, web-02, db-01] }
   - { id: report, name: 売上レポート基盤, servers: [batch-01] }
   - { id: file, name: 社内ファイルサーバー, servers: [file-01] }
+  - { id: datalake, name: データレイク基盤(オンプレミス Hadoop), servers: [lake-ingest-01, lake-dn-01, lake-dn-02, lake-dn-03, lake-dn-04] }
 
 servers:
   - name: web-01
@@ -64,6 +65,53 @@ servers:
       - { name: ファイル共有(SMB), version: OS 標準 }
     disks:
       - { mount: "D:", size_gb: 2000 }
+    monitoring: Zabbix Agent 2 (7.0)
+
+  - name: lake-ingest-01
+    location: オンプレミス(本社サーバールーム)
+    os: RHEL 8
+    software:
+      - { name: ジョブ管理ソフト(架空「ジョブランナー」), version: "12.1", service: jobrunner }
+      - { name: 取り込みスクリプト群, version: "2.3.0" }
+    disks:
+      - { mount: /, size_gb: 100 }
+      - { mount: /landing, size_gb: 1000 }   # 各システムからのデータを一時的に受け取る領域
+    monitoring: Zabbix Agent 2 (7.0)
+
+  - name: lake-dn-01
+    location: オンプレミス(本社サーバールーム)
+    os: RHEL 8
+    software:
+      - { name: Hadoop(HDFS DataNode), version: "3.3.6", service: hadoop-hdfs-datanode }
+    disks:
+      - { mount: /data1, size_gb: 8000 }
+    monitoring: Zabbix Agent 2 (7.0)
+
+  - name: lake-dn-02
+    location: オンプレミス(本社サーバールーム)
+    os: RHEL 8
+    software:
+      - { name: Hadoop(HDFS DataNode), version: "3.3.6", service: hadoop-hdfs-datanode }
+    disks:
+      - { mount: /data1, size_gb: 8000 }
+    monitoring: Zabbix Agent 2 (7.0)
+
+  - name: lake-dn-03
+    location: オンプレミス(本社サーバールーム)
+    os: RHEL 8
+    software:
+      - { name: Hadoop(HDFS DataNode), version: "3.3.6", service: hadoop-hdfs-datanode }
+    disks:
+      - { mount: /data1, size_gb: 8000 }
+    monitoring: Zabbix Agent 2 (7.0)
+
+  - name: lake-dn-04
+    location: オンプレミス(本社サーバールーム)
+    os: RHEL 8
+    software:
+      - { name: Hadoop(HDFS DataNode), version: "3.3.6", service: hadoop-hdfs-datanode }
+    disks:
+      - { mount: /data1, size_gb: 8000 }
     monitoring: Zabbix Agent 2 (7.0)
 
 azure:

@@ -30,3 +30,14 @@ systems:
     report_to: 情報システム部
     escalation: 夜間・休日は情報システム部の当番へ電話
     approver: 情報システム部の課長
+
+  - id: datalake
+    name: データレイク基盤(オンプレミス Hadoop)
+    importance: 中          # 止まると、翌朝の分析・レポートの元データが古くなる
+    business_hours: 毎朝 7:00 までに前日分の取り込みが完了
+    report_to: 情報システム部、および各データ送信元システムの担当
+    escalation: 夜間・休日は情報システム部の当番へ電話
+    # approver はまだ書かれていない
+    routine:
+      - 毎日 2:00-5:00 に、各システムからデータが /landing に届き、lake-ingest-01 のジョブで HDFS へ取り込む
+      - 取り込み後、/landing のデータは7日で削除
